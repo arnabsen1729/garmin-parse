@@ -39,7 +39,9 @@ jobs:
           git checkout --orphan widget-data
           git rm -rfq --cached .
           cp "$RUNNER_TEMP/summary.json" summary.json
-          git add summary.json
+          # Without this, Vercel tries to deploy the branch on every push and fails.
+          echo '{"git": {"deploymentEnabled": false}}' > site/vercel.json
+          git add summary.json site/vercel.json
           git commit -qm "chore: update widget data"
           # One commit, replaced each run, so hourly updates leave no step history behind.
           git push --force origin widget-data
