@@ -9,7 +9,7 @@ from garmin_parse import cli, widget
 
 
 def activity(day, metres, kind="running"):
-    return {"activityId": 7, "startTimeLocal": f"{day} 06:30:00", "distance": metres, "activityType": {"typeKey": kind}}
+    return {"activityId": 7, "startTimeLocal": f"{day} 06:30:00", "distance": metres, "duration": 1800.4, "activityType": {"typeKey": kind}}
 
 
 def test_summary_covers_week_of_steps_and_runs_since_last_month(monkeypatch):
@@ -31,7 +31,7 @@ def test_summary_covers_week_of_steps_and_runs_since_last_month(monkeypatch):
     assert first.kwargs["start_date"] == date(2026, 12, 1)
     assert (first.kwargs["start"], second.kwargs["start"]) == (0, 2)
     assert result["steps"] == [{"date": "2026-12-31", "steps": 9000, "goal": 8000}]
-    assert result["runs"] == [{"id": "7", "date": "2027-01-01", "km": 5.0}, {"id": "7", "date": "2026-12-01", "km": 0.0}]
+    assert result["runs"] == [{"id": "7", "date": "2027-01-01", "km": 5.0, "seconds": 1800}, {"id": "7", "date": "2026-12-01", "km": 0.0, "seconds": 1800}]
 
 
 def test_cli_failure_keeps_the_last_summary(monkeypatch, tmp_path):

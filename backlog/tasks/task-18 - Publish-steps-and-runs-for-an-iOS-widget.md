@@ -4,7 +4,7 @@ title: Publish steps and runs for an iOS widget
 status: In Progress
 assignee: []
 created_date: '2027-01-01 14:46'
-updated_date: '2027-01-01 14:49'
+updated_date: '2027-01-01 16:09'
 labels: []
 dependencies: []
 ordinal: 18000
@@ -34,4 +34,6 @@ Add widget-summary command on the official client, an hourly workflow, tests and
 
 <!-- SECTION:NOTES:BEGIN -->
 122 tests pass. Publish step verified against a throwaway bare repo. Live run with a real Garmin key still pending.
+
+Added run duration to the summary so the widget can show average pace. 122 tests pass.
 <!-- SECTION:NOTES:END -->

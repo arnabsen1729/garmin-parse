@@ -37,6 +37,7 @@ def build_summary(client: Any, today: date) -> dict[str, Any]:
                 "id": str(run["activityId"]),
                 "date": run["startTimeLocal"][:10],
                 "km": round((run.get("distance") or 0) / 1000, 2),
+                "seconds": round(run.get("movingDuration") or run.get("duration") or 0),
             }
             for run in activities
             if is_running(run["activityType"]["typeKey"])
