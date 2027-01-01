@@ -33,7 +33,11 @@ def build_summary(client: Any, today: date) -> dict[str, Any]:
             if day["totalSteps"] is not None
         ],
         "runs": [
-            {"date": run["startTimeLocal"][:10], "km": round((run.get("distance") or 0) / 1000, 2)}
+            {
+                "id": str(run["activityId"]),
+                "date": run["startTimeLocal"][:10],
+                "km": round((run.get("distance") or 0) / 1000, 2),
+            }
             for run in activities
             if is_running(run["activityType"]["typeKey"])
         ],
