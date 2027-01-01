@@ -1,0 +1,47 @@
+name: Update widget data
+
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "17 * * * *"
+
+concurrency:
+  group: widget-data
+
+permissions:
+  contents: write
+
+jobs:
+  widget:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Fetch steps and runs
+        env:
+          GARMIN_PERSONAL_API_KEY: ${{ secrets.GARMIN_API_KEY }}
+          TZ: Asia/Kolkata # decides which day is "today"
+        run: uv run garmin-parse widget-summary --out "$RUNNER_TEMP/summary.json"
+
+      - name: Publish to the widget-data branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan widget-data
+          git rm -rfq --cached .
+          cp "$RUNNER_TEMP/summary.json" summary.json
+          # Without this, Vercel tries to deploy the branch on every push and fails.
+          echo '{"git": {"deploymentEnabled": false}}' > site/vercel.json
+          git add summary.json site/vercel.json
+          git commit -qm "chore: update widget data"
+          # One commit, replaced each run, so hourly updates leave no step history behind.
+          git push --force origin widget-data

@@ -9,6 +9,7 @@ authors = [
 requires-python = ">=3.14"
 dependencies = [
     "fitdecode>=0.11,<1",
+    "garmin-connect-personal-api-python>=1.1,<2",
     "garminconnect>=0.3.11",
     "mcp>=1.30,<2",
     "pydantic>=2.12,<3",

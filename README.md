@@ -218,6 +218,25 @@ To deploy on [Vercel](https://vercel.com):
 You can also just open `site/index.html` directly in a browser, or serve it
 locally with `python3 -m http.server` from inside `site/`.
 
+## iOS widget data
+
+`.github/workflows/widget.yml` fetches the last 7 days of steps, plus runs since
+the start of last month, every hour using Garmin's official
+[Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api/).
+It does not use the cached login that `sync` needs. The result is one
+`summary.json` on the `widget-data` branch, which is overwritten on each run.
+
+**This publishes your daily step counts**, because the widget cannot hold a
+token and so reads the file from this public repository.
+
+1. Create a key in [Garmin Connect](https://connect.garmin.com/app/settings/personalApiToken).
+   It lasts at most a year; Garmin emails you about a week before it expires.
+2. Store it: `gh secret set GARMIN_API_KEY --repo <owner>/<repo>`, and paste the
+   key when prompted.
+3. Run **"Update widget data"** once from the **Actions** tab.
+
+"Today" follows the `TZ` value in the workflow (`Asia/Kolkata`).
+
 ## Structured data and analytics
 
 JSON schema v2 (with v1 reader compatibility) is defined and validated in `src/garmin_parse/schema.py`; see
