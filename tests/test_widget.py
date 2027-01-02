@@ -77,3 +77,23 @@ def test_one_failed_health_call_keeps_the_rest():
     summary = widget.build_summary(client, date(2027, 1, 2))
     assert len(summary["runs"]) == 2
     assert summary["health"]["vo2_max"] is None and summary["health"]["sleep"]["score"] == 81
+
+
+def test_health_survives_any_missing_value():
+    def blanked(record):
+        """Yield copies of a record with each value, at any depth, set to None."""
+        for key, value in record.items():
+            yield record | {key: None}
+            if isinstance(value, dict):
+                yield from (record | {key: inner} for inner in blanked(value))
+
+    for call in ("get_daily_summaries", "get_daily_sleep_summaries", "get_daily_vo2_max"):
+        answer = getattr(health_client(), call).return_value
+        records = answer["data"] if isinstance(answer, dict) else answer
+        for record in records:
+            for broken in blanked(record):
+                client = health_client()
+                changed = [*records, broken]
+                getattr(client, call).return_value = {"data": changed} if isinstance(answer, dict) else changed
+                health = widget.build_summary(client, date(2027, 1, 2))["health"]
+                assert health["sleep"]["date"] == "2027-01-01" and health["vo2_max"] == 48
