@@ -221,7 +221,7 @@ locally with `python3 -m http.server` from inside `site/`.
 ## iOS widget data
 
 `.github/workflows/widget.yml` fetches the last 7 days of steps, plus runs since
-the start of last month, every hour using Garmin's official
+the start of last month, using Garmin's official
 [Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api/).
 It does not use the cached login that `sync` needs. The result is one
 `summary.json` on the `widget-data` branch, which is overwritten on each run.
@@ -236,6 +236,10 @@ token and so reads the file from this public repository.
 3. Run **"Update widget data"** once from the **Actions** tab.
 
 "Today" follows the `TZ` value in the workflow (`Asia/Kolkata`).
+
+It is scheduled hourly from 7 AM to 4 PM India time, every 15 minutes until
+midnight, and not at all overnight. GitHub often starts scheduled runs late or
+skips them, so expect fewer updates than that.
 
 ## Structured data and analytics
 

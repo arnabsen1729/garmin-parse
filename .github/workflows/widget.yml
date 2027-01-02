@@ -3,7 +3,10 @@ name: Update widget data
 on:
   workflow_dispatch: {}
   schedule:
-    - cron: "17 * * * *"
+    # Times are UTC. In India: hourly 7:07 AM to 4:07 PM, then every 15 minutes until 11:52 PM.
+    - cron: "37 1-10 * * *"
+    - cron: "7,22,37,52 11-17 * * *"
+    - cron: "7,22 18 * * *"
 
 concurrency:
   group: widget-data
