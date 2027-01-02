@@ -241,6 +241,14 @@ It is scheduled hourly from 7 AM to 4 PM India time, every 15 minutes until
 midnight, and not at all overnight. GitHub often starts scheduled runs late or
 skips them, so expect fewer updates than that.
 
+### Live data through Vercel
+
+`site/api/widget.py` returns the same JSON straight from Garmin at
+`/api/widget`, so the widget does not depend on GitHub's schedule. Add the key to
+the Vercel project as `GARMIN_PERSONAL_API_KEY` and redeploy. Vercel reuses each
+answer for a minute, and from the first request after midnight until 7 AM India
+time. The address is public, like the file above.
+
 ## Structured data and analytics
 
 JSON schema v2 (with v1 reader compatibility) is defined and validated in `src/garmin_parse/schema.py`; see

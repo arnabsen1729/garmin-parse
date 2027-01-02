@@ -43,3 +43,13 @@ def build_summary(client: Any, today: date) -> dict[str, Any]:
             if is_running(run["activityType"]["typeKey"])
         ],
     }
+
+
+def fetch_summary(today: date, **auth_options: Any) -> dict[str, Any]:
+    """Build the summary from Garmin, with the key in GARMIN_PERSONAL_API_KEY."""
+    from garmin_personal_api import GarminPersonalApiClient, PersonalApiAuthenticator, resolve_api_key
+
+    with PersonalApiAuthenticator(**auth_options) as auth:
+        token = auth.obtain_token(resolve_api_key())
+    with GarminPersonalApiClient(token.access_token) as client:
+        return build_summary(client, today)

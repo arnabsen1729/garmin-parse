@@ -64,14 +64,10 @@ def widget_summary(out: Path = typer.Option(Path("summary.json"), "--out")) -> N
     import json
     from datetime import date
 
-    from garmin_parse.widget import build_summary
-    from garmin_personal_api import GarminPersonalApiClient, PersonalApiAuthenticator, resolve_api_key
+    from garmin_parse.widget import fetch_summary
 
     try:
-        with PersonalApiAuthenticator() as auth:
-            token = auth.obtain_token(resolve_api_key())
-        with GarminPersonalApiClient(token.access_token) as client:
-            summary = build_summary(client, date.today())
+        summary = fetch_summary(date.today())
         out.write_text(json.dumps(summary) + "\n")
     except Exception as exc:
         typer.secho(f"Widget summary failed: {exc!r}", fg=typer.colors.RED, err=True)
