@@ -1,0 +1,12 @@
+# Installs this repository's package for the Vercel function in api/.
+[project]
+name = "garmin-parse-site"
+version = "0"
+requires-python = ">=3.14"
+dependencies = ["garmin-parse"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+garmin-parse = { path = ".." }
