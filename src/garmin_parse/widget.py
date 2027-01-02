@@ -52,15 +52,25 @@ def build_summary(client: Any, today: date) -> dict[str, Any]:
     }
 
 
+def rows(get: Any, start: date, end: date) -> list[dict[str, Any]]:
+    """Return one kind of health data, or nothing, so that its failure leaves the rest of the widget working."""
+    try:
+        answer = get(start, end)
+    except Exception as exc:
+        print(f"Health data failed: {exc!r}")
+        return []
+    return (answer["data"] if isinstance(answer, dict) else answer) or []
+
+
 def build_health(client: Any, today: date) -> dict[str, Any]:
     """Return the newest sleep, Body Battery and VO2 max, and a week of resting heart rate."""
     week = today - timedelta(days=6)
-    days = sorted(client.get_daily_summaries(week, today)["data"], key=lambda day: day["calendarDate"])
-    nights = sorted(client.get_daily_sleep_summaries(week, today) or [], key=lambda night: night["calendarDate"])
+    days = sorted(rows(client.get_daily_summaries, week, today), key=lambda day: day["calendarDate"])
+    nights = sorted(rows(client.get_daily_sleep_summaries, week, today), key=lambda night: night["calendarDate"])
     # Garmin records VO2 max only on days with a suitable run.
     levels = [
         level["generic"]
-        for level in client.get_daily_vo2_max(today - timedelta(days=89), today) or []
+        for level in rows(client.get_daily_vo2_max, today - timedelta(days=27), today)
         if (level.get("generic") or {}).get("vo2MaxValue")
     ]
     battery = [
