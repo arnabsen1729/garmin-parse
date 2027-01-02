@@ -25,7 +25,7 @@ class handler(BaseHTTPRequestHandler):
         now = datetime.now(INDIA)
         try:
             # /tmp is the only folder a Vercel function can write to.
-            summary = fetch_summary(now.date(), bearer_token_cache_file="/tmp/garmin-token.json")
+            summary = fetch_summary(now.date(), health=True, bearer_token_cache_file="/tmp/garmin-token.json")
         except Exception as exc:
             print(f"Widget summary failed: {exc!r}")
             return self.reply(502, {"error": "could not load Garmin data"})

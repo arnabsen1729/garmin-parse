@@ -1,0 +1,36 @@
+---
+id: TASK-20
+title: Add health metrics to the widget data
+status: In Progress
+assignee: []
+created_date: '2027-01-02 06:49'
+updated_date: '2027-01-02 06:49'
+labels: []
+dependencies: []
+ordinal: 20000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+The widget should also show resting heart rate, sleep, Body Battery, VO2 max and the last run's heart rate. Arnab chose to make them public at /api/widget on 2027-01-02.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 /api/widget includes the newest sleep, Body Battery and VO2 max, a week of resting heart rate and the last run's heart rate
+- [x] #2 The widget-data branch does not contain them
+- [ ] #3 The production address serves real values
+<!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+Extend the summary with an opt-in health part, and turn it on only in the Vercel function.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Field names were read from live answers (names and types only). 132 tests pass.
+<!-- SECTION:NOTES:END -->

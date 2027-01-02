@@ -34,6 +34,49 @@ def test_summary_covers_week_of_steps_and_runs_since_last_month(monkeypatch):
     assert result["runs"] == [{"id": "7", "date": "2027-01-01", "km": 5.0, "seconds": 1800}, {"id": "7", "date": "2026-12-01", "km": 0.0, "seconds": 1800}]
 
 
+def health_client():
+    client = MagicMock()
+    client.get_daily_steps.return_value = []
+    client.search_activities.return_value = [
+        activity("2026-12-20", 8000) | {"averageHR": 140.0},
+        activity("2027-01-01", 10000) | {"averageHR": 151.6},
+        activity("2027-01-02", 20000, "cycling") | {"averageHR": 120.0},
+    ]
+    client.get_daily_summaries.return_value = {"data": [
+        {"calendarDate": "2027-01-02", "heartRate": {}, "bodyBattery": {}},
+        {"calendarDate": "2027-01-01", "heartRate": {"restingValue": 52}, "bodyBattery": {"latestValue": 0}},
+    ]}
+    client.get_daily_sleep_summaries.return_value = [
+        {"calendarDate": "2027-01-02", "sleepTimeSeconds": None},
+        {"calendarDate": "2027-01-01", "sleepTimeSeconds": 25200, "sleepScores": {"overall": {"value": 81}}},
+    ]
+    client.get_daily_vo2_max.return_value = [{"generic": {"calendarDate": "2026-12-20", "vo2MaxValue": 48.0}}, {"generic": None}]
+    return client
+
+
+def test_health_uses_the_newest_value_of_each_kind():
+    assert widget.build_summary(health_client(), date(2027, 1, 2), health=True)["health"] == {
+        "resting_hr": [{"date": "2027-01-01", "bpm": 52}],
+        "body_battery": {"date": "2027-01-01", "value": 0},
+        "sleep": {"date": "2027-01-01", "seconds": 25200, "score": 81},
+        "vo2_max": 48,
+        "last_run_bpm": 152,
+    }
+
+
+def test_health_without_any_data_is_empty():
+    client = health_client()
+    client.search_activities.return_value = client.get_daily_sleep_summaries.return_value = client.get_daily_vo2_max.return_value = []
+    client.get_daily_summaries.return_value = {"data": []}
+    assert widget.build_summary(client, date(2027, 1, 2), health=True)["health"] == {
+        "resting_hr": [], "body_battery": None, "sleep": None, "vo2_max": None, "last_run_bpm": None,
+    }
+
+
+def test_health_is_left_out_unless_asked_for():
+    assert "health" not in widget.build_summary(health_client(), date(2027, 1, 2))
+
+
 def test_cli_failure_keeps_the_last_summary(monkeypatch, tmp_path):
     out = tmp_path / "summary.json"
     out.write_text("old")

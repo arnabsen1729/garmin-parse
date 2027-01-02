@@ -244,10 +244,12 @@ skips them, so expect fewer updates than that.
 ### Live data through Vercel
 
 `site/api/widget.py` returns the same JSON straight from Garmin at
-`/api/widget`, so the widget does not depend on GitHub's schedule. Add the key to
+`/api/widget`, so the widget does not depend on GitHub's schedule. It also adds
+`health`: resting heart rate, sleep, Body Battery, VO2 max and the last run's
+heart rate. Those are not written to the `widget-data` branch. Add the key to
 the Vercel project as `GARMIN_PERSONAL_API_KEY` and redeploy. Vercel reuses each
 answer for a minute, and from the first request after midnight until 7 AM India
-time. The address is public, like the file above.
+time. **The address is public**, so anyone who finds it can read these numbers.
 
 ## Structured data and analytics
 
