@@ -11,7 +11,7 @@ PAGE_SIZE = 100
 
 
 def build_summary(client: Any, today: date) -> dict[str, Any]:
-    """Return daily steps for the last 7 days and runs since the start of last month."""
+    """Return daily steps for the last 7 days, runs since the start of last month, and health."""
     steps = client.get_daily_steps(today - timedelta(days=6), today)
     since = (today.replace(day=1) - timedelta(days=1)).replace(day=1)
     activities: list[dict[str, Any]] = []
@@ -24,6 +24,11 @@ def build_summary(client: Any, today: date) -> dict[str, Any]:
         activities += page
         if len(page) < PAGE_SIZE:
             break
+    newest = max(
+        (run for run in activities if is_running(run["activityType"]["typeKey"])),
+        key=lambda run: run["startTimeLocal"],
+        default={},
+    )
     return {
         "updated_at": int(time.time() * 1000),
         # A day that has not synced yet has no count; leave it out rather than show zero.
@@ -42,6 +47,46 @@ def build_summary(client: Any, today: date) -> dict[str, Any]:
             for run in activities
             if is_running(run["activityType"]["typeKey"])
         ],
+        "health": build_health(client, today)
+        | {"last_run_bpm": round(newest["averageHR"]) if newest.get("averageHR") else None},
+    }
+
+
+def build_health(client: Any, today: date) -> dict[str, Any]:
+    """Return the newest sleep, Body Battery and VO2 max, and a week of resting heart rate."""
+    week = today - timedelta(days=6)
+    days = sorted(client.get_daily_summaries(week, today)["data"], key=lambda day: day["calendarDate"])
+    nights = sorted(client.get_daily_sleep_summaries(week, today) or [], key=lambda night: night["calendarDate"])
+    # Garmin records VO2 max only on days with a suitable run.
+    levels = [
+        level["generic"]
+        for level in client.get_daily_vo2_max(today - timedelta(days=89), today) or []
+        if (level.get("generic") or {}).get("vo2MaxValue")
+    ]
+    battery = [
+        {"date": day["calendarDate"], "value": value}
+        for day in days
+        if (value := (day.get("bodyBattery") or {}).get("latestValue")) is not None
+    ]
+    sleep = [
+        {
+            "date": night["calendarDate"],
+            "seconds": night["sleepTimeSeconds"],
+            "score": ((night.get("sleepScores") or {}).get("overall") or {}).get("value"),
+        }
+        for night in nights
+        if night.get("sleepTimeSeconds")
+    ]
+    level = max(levels, key=lambda level: level["calendarDate"], default=None)
+    return {
+        "resting_hr": [
+            {"date": day["calendarDate"], "bpm": bpm}
+            for day in days
+            if (bpm := (day.get("heartRate") or {}).get("restingValue"))
+        ],
+        "body_battery": battery[-1] if battery else None,
+        "sleep": sleep[-1] if sleep else None,
+        "vo2_max": round(level["vo2MaxValue"]) if level else None,
     }
 
 

@@ -220,34 +220,27 @@ locally with `python3 -m http.server` from inside `site/`.
 
 ## iOS widget data
 
-`.github/workflows/widget.yml` fetches the last 7 days of steps, plus runs since
-the start of last month, using Garmin's official
-[Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api/).
-It does not use the cached login that `sync` needs. The result is one
-`summary.json` on the `widget-data` branch, which is overwritten on each run.
+`site/api/[name].py` runs on Vercel and returns the last 7 days of steps, runs
+since the start of last month, and resting heart rate, sleep, Body Battery, VO2
+max and the last run's heart rate. It uses Garmin's official
+[Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-api/),
+not the cached login that `sync` needs.
 
-**This publishes your daily step counts**, because the widget cannot hold a
-token and so reads the file from this public repository.
+The widget cannot send a password, so the real data sits at one secret address,
+`/api/<WIDGET_SECRET_NAME>`. **Anyone who has that address can read the data.**
+Every other `/api/` address returns made-up numbers in the same shape.
 
-1. Create a key in [Garmin Connect](https://connect.garmin.com/app/settings/personalApiToken).
-   It lasts at most a year; Garmin emails you about a week before it expires.
-2. Store it: `gh secret set GARMIN_API_KEY --repo <owner>/<repo>`, and paste the
-   key when prompted.
-3. Run **"Update widget data"** once from the **Actions** tab.
+Set both in the Vercel project, for Production, and redeploy:
 
-"Today" follows the `TZ` value in the workflow (`Asia/Kolkata`).
+- `GARMIN_PERSONAL_API_KEY`: create it in
+  [Garmin Connect](https://connect.garmin.com/app/settings/personalApiToken). It
+  lasts at most a year; Garmin emails you about a week before it expires.
+- `WIDGET_SECRET_NAME`: at least 32 random letters and digits, such as the output
+  of `openssl rand -hex 24`. Never commit it. To change the address, change this
+  and the address in the widget.
 
-It is scheduled hourly from 7 AM to 4 PM India time, every 15 minutes until
-midnight, and not at all overnight. GitHub often starts scheduled runs late or
-skips them, so expect fewer updates than that.
-
-### Live data through Vercel
-
-`site/api/widget.py` returns the same JSON straight from Garmin at
-`/api/widget`, so the widget does not depend on GitHub's schedule. Add the key to
-the Vercel project as `GARMIN_PERSONAL_API_KEY` and redeploy. Vercel reuses each
-answer for a minute, and from the first request after midnight until 7 AM India
-time. The address is public, like the file above.
+"Today" is India time. Vercel reuses each answer for a minute, and from the first
+request after midnight until 7 AM.
 
 ## Structured data and analytics
 

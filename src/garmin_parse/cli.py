@@ -59,23 +59,6 @@ def sync(
 
 
 @app.command()
-def widget_summary(out: Path = typer.Option(Path("summary.json"), "--out")) -> None:
-    """Write the iOS widget's summary using Garmin's official Personal API."""
-    import json
-    from datetime import date
-
-    from garmin_parse.widget import fetch_summary
-
-    try:
-        summary = fetch_summary(date.today())
-        out.write_text(json.dumps(summary) + "\n")
-    except Exception as exc:
-        typer.secho(f"Widget summary failed: {exc!r}", fg=typer.colors.RED, err=True)
-        raise typer.Exit(1) from None
-    typer.echo(f"Wrote {len(summary['steps'])} days of steps and {len(summary['runs'])} runs")
-
-
-@app.command()
 def mcp(
     activities_dir: Path = typer.Option(DEFAULT_ACTIVITIES_DIR, "--activities-dir"),
     transport: str = typer.Option("stdio", "--transport", help="stdio or streamable-http (OAuth required)."),
