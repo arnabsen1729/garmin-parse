@@ -4,7 +4,7 @@ title: Add health metrics to the widget data
 status: In Progress
 assignee: []
 created_date: '2027-01-02 06:49'
-updated_date: '2027-01-02 06:57'
+updated_date: '2027-01-02 10:02'
 labels: []
 dependencies: []
 ordinal: 20000
@@ -35,4 +35,6 @@ Extend the summary with an opt-in health part, and turn it on only in the Vercel
 Field names were read from live answers (names and types only). 132 tests pass.
 
 Arnab then asked for a secret address with decoys, so the real values are served there and not at /api/widget. See task-21.
+
+After PR 6 merged, the secret address answered 502. The VO2 max call asked for 90 days, but only 28 had been tested live, so it now asks for 28, and one failed health call no longer fails the whole answer.
 <!-- SECTION:NOTES:END -->

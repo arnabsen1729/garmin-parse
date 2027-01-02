@@ -69,3 +69,11 @@ def test_health_without_any_data_is_empty():
     assert widget.build_summary(client, date(2027, 1, 2))["health"] == {
         "resting_hr": [], "body_battery": None, "sleep": None, "vo2_max": None, "last_run_bpm": None,
     }
+
+
+def test_one_failed_health_call_keeps_the_rest():
+    client = health_client()
+    client.get_daily_vo2_max.side_effect = RuntimeError("400")
+    summary = widget.build_summary(client, date(2027, 1, 2))
+    assert len(summary["runs"]) == 2
+    assert summary["health"]["vo2_max"] is None and summary["health"]["sleep"]["score"] == 81
