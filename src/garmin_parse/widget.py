@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import time
+from collections.abc import Iterable
 from datetime import date, timedelta
 from typing import Any
 
@@ -62,16 +63,23 @@ def rows(get: Any, start: date, end: date) -> list[dict[str, Any]]:
     return (answer["data"] if isinstance(answer, dict) else answer) or []
 
 
+def dated(records: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Leave out records without a date. Garmin sometimes sends a night without one."""
+    return [record for record in records if record.get("calendarDate")]
+
+
 def build_health(client: Any, today: date) -> dict[str, Any]:
     """Return the newest sleep, Body Battery and VO2 max, and a week of resting heart rate."""
     week = today - timedelta(days=6)
-    days = sorted(rows(client.get_daily_summaries, week, today), key=lambda day: day["calendarDate"])
-    nights = sorted(rows(client.get_daily_sleep_summaries, week, today), key=lambda night: night["calendarDate"])
+    days = sorted(dated(rows(client.get_daily_summaries, week, today)), key=lambda day: day["calendarDate"])
+    nights = sorted(dated(rows(client.get_daily_sleep_summaries, week, today)), key=lambda night: night["calendarDate"])
     # Garmin records VO2 max only on days with a suitable run.
     levels = [
-        level["generic"]
-        for level in rows(client.get_daily_vo2_max, today - timedelta(days=27), today)
-        if (level.get("generic") or {}).get("vo2MaxValue")
+        level
+        for level in dated(
+            row.get("generic") or {} for row in rows(client.get_daily_vo2_max, today - timedelta(days=27), today)
+        )
+        if level.get("vo2MaxValue")
     ]
     battery = [
         {"date": day["calendarDate"], "value": value}
